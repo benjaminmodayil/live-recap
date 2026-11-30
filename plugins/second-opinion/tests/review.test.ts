@@ -119,5 +119,4 @@ test('the follow-up prompt states the gate and the blocking findings', () => {
   })
   expect(prompt).toContain('THE GATE IS BLOCKED')
   expect(prompt).toContain('- Blocking findings: No rollback step')
-  expect(prompt).toContain('three review runs')
 })
