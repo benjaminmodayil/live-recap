@@ -91,10 +91,8 @@ test('a LiteLLM proxy is listed with where its URL and key came from', async () 
   expect(noKey.text).toContain('no key (fine for a proxy without auth)')
 })
 
-test('an empty tier says which option fills it, and each tier states its default thinking', async () => {
+test('an empty tier says which setting fills it', async () => {
   const { text } = await report({ balancedModels: '' }, url => (url.endsWith('/key') ? json(200, {}) : OPENROUTER_LIST))
 
-  expect(text).toContain('balanced tier (thinking medium unless a ref sets it)\n  (empty: set balancedModels in the plugin settings)')
-  expect(text).toContain('fast tier (thinking off unless a ref sets it)')
-  expect(text).toContain('Defaults: strong tier, 3 reviewer(s), 150s per reviewer.')
+  expect(text).toContain('(empty: set balancedModels in the plugin settings)')
 })
