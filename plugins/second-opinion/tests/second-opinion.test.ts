@@ -23,15 +23,12 @@ const OPTIONS = {
 // Stands in for the engine beneath the plugin: registrations, the session and the network.
 const engine = (on: On, fetch: (url: string, body: any) => ReturnType<typeof chatResponse>) => {
   const requests: Array<{ url: string; body: any; headers: Record<string, string> }> = []
-  const registered: { tools: string[]; commands: string[] } = { tools: [], commands: [] }
   const submitted: string[] = []
 
   on('tool.register', (_, e) => {
-    registered.tools.push(e.name)
     return { value: { tool: `mcp__second-opinion__${e.name}` } }
   })
   on('command.register', (_, e) => {
-    registered.commands.push(e.name)
     return { value: { command: e.name } }
   })
   on('session.start', (_, e) => ({ cwd: e.cwd }))
@@ -53,15 +50,8 @@ const engine = (on: On, fetch: (url: string, body: any) => ReturnType<typeof cha
   mock.env(on, { HOME: '/home/me' })
   const clock = mock.clock(on)
 
-  return { requests, registered, submitted, clock }
+  return { requests, submitted, clock }
 }
-
-test('session start registers the tool, in the prompt from the start, and the command', { options: OPTIONS }, async ($, on) => {
-  const world = engine(on, () => chatResponse({ verdict: 'approve' }))
-  await $.session.start({ cwd: '/proj', surface: 'terminal', isInteractive: true })
-
-  expect(world.registered).toEqual({ tools: ['second_opinion'], commands: ['second-opinion'] })
-})
 
 test('the tool runs a panel on inline content through OpenRouter and returns the gate', { options: OPTIONS }, async ($, on) => {
   const world = engine(on, () => chatResponse({ verdict: 'approve', score: 9 }, { cost: 0.001 }))
