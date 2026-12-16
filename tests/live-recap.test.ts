@@ -6,6 +6,7 @@ const SUMMARY =
   'Editing hooks/register.tsx to draw the live card. It shows the user what Claude is doing. A third sentence.'
 const PROPS = {
   hasSurvey: false,
+  isCollapsed: false,
   isWorking: true,
   maxRows: 12,
   bodyColumns: 80,
@@ -183,12 +184,14 @@ test('an interrupted turn ends the run even with background work listed', async 
   await $.classic.Stop({ stop_hook_active: false, background_tasks: [REVIEWER] })
   const spin = await $.ui.mount(SPIN)
   await clock.advance(120_000)
-  expect(await spin.find({ text: /tracking/ })).toBeDefined()
+  expect((await spin.find({ text: /tracking/ }))?.text).toContain('tracking')
 
   await $.turn.complete({ ...MAIN_END, isAborted: true, reason: 'aborted' })
   const band = await $.ui.mount(IDLE_BAND)
   expect(await band.find({ text: /tracking/ })).toBeUndefined()
-  expect(await band.find({ text: /recapped/ })).toBeDefined()
+  const recap = await band.find({ text: /recapped/ })
+  expect(recap?.text).toContain('ran 2m · haiku · just now')
+  expect(recap?.text).toContain('Editing hooks/register.tsx to draw the live card.')
   await spin.unmount()
   await band.unmount()
 })
@@ -230,8 +233,8 @@ test('a failed summary keeps the waiting text and names the failure in the heade
   await $.turn.start({ text: 'Run the migration', turnId: 't1' })
   const spin = await $.ui.mount(SPIN)
   await clock.advance(120_000)
-  expect(await spin.find({ text: /Claude is working/ })).toBeDefined()
-  expect(await spin.find({ text: /refresh failed: api-error 529 overloaded/ })).toBeDefined()
+  expect((await spin.find({ text: /Claude is working/ }))?.text).toContain('Claude is working')
+  expect((await spin.find({ text: /refresh failed/ }))?.text).toContain('refresh failed: api-error 529 overloaded')
 
   await $.turn.complete(MAIN_END)
   const band = await $.ui.mount(IDLE_BAND)
