@@ -8,9 +8,10 @@ const LABEL = `\`${new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute:
 
 test('a reply opening with a paragraph gets its local arrival time inline before its text', () => {
   const text = 'I will add the band hook.'
-  const expected = `${LABEL} ${text}`
-  expect(stamp(text, SENT_AT)).toBe(expected)
-  expect(stamp(text, SENT_AT + 60 * 60_000)).not.toBe(expected)
+  const later = SENT_AT + 60 * 60_000
+  const laterTime = new Date(later).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })
+  expect(stamp(text, SENT_AT)).toBe(`${LABEL} ${text}`)
+  expect(stamp(text, later)).toBe(`\`${laterTime}\` ${text}`)
 })
 
 test('a reply opening with block markdown gets the time on its own line, so the markdown still parses', () => {
