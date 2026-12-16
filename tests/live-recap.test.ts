@@ -6,6 +6,7 @@ const SUMMARY =
   'Editing hooks/register.tsx to draw the live card. It shows the user what Claude is doing. A third sentence.'
 const PROPS = {
   hasSurvey: false,
+  isCollapsed: false,
   isWorking: true,
   maxRows: 12,
   bodyColumns: 80,
