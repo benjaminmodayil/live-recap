@@ -62,8 +62,20 @@ Set with `claude plugin configure live-recap`.
 
 `.claude-plugin/types/` is written by Claude Code when it loads the plugin from a folder you own; it is gitignored. Load the plugin once to generate it.
 
-```sh
-tsc -p .                                  # typecheck
-claude plugin validate --strict .         # manifest + hooks check
-claude plugin test .                      # tests/*.test.ts (when available in your CLI build)
+Run `tsc --noEmit -p .` after Claude Code generates those types. To validate the root plugin manifest and hooks, run `claude plugin validate --strict .`.
+
+To test a committed revision, run the three suites separately. `claude plugin test .` from the repository root finds the nested tests but loads the root plugin's hooks for them.
+
+```bash
+(
+  set -euo pipefail
+  export CLAUDE_CODE_ENABLE_FUNCTION_HOOKS=1
+  root_only=$(mktemp -d)
+  trap 'rm -rf -- "$root_only"' EXIT
+  git archive HEAD .claude-plugin hooks README.md tests tsconfig.json types |
+    tar -xf - -C "$root_only"
+  claude plugin test "$root_only"
+  claude plugin test plugins/message-timestamps
+  claude plugin test plugins/second-opinion
+)
 ```
